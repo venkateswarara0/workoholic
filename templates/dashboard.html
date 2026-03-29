@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="page-title">Dashboard</h1>
+<div class="card-grid">
+  <div class="card">
+    <h3>Total Tasks</h3>
+    <p>{{ total_tasks }}</p>
+  </div>
+  <div class="card">
+    <h3>Completed Tasks</h3>
+    <p>{{ completed_tasks }}</p>
+  </div>
+  <div class="card">
+    <h3>Total Goals</h3>
+    <p>{{ total_goals }}</p>
+  </div>
+  <div class="card">
+    <h3>Total Income</h3>
+    <p>₹ {{ total_income }}</p>
+  </div>
+</div>
+
+<div class="card-grid">
+  <div class="card">
+    <h3>Current Weight</h3>
+    <p>{{ current_weight }} kg</p>
+  </div>
+</div>
+{% endblock %}

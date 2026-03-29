@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="page-title">AI Coach</h1>
+
+<div class="two-col ai-layout">
+  <div class="form-card ai-tools-card">
+    <h2>AI Tools</h2>
+
+    <form method="POST" class="ai-form">
+      <input type="hidden" name="action" value="generate_plan">
+      <button class="btn" type="submit">Generate Daily Plan</button>
+    </form>
+
+    <form method="POST" class="ai-form">
+      <input type="hidden" name="action" value="motivation">
+      <button class="btn secondary" type="submit">Get Motivation</button>
+    </form>
+
+    <form method="POST" class="ai-form">
+      <input type="hidden" name="action" value="goal_suggestions">
+      <button class="btn" type="submit">Goal Suggestions</button>
+    </form>
+
+    {% if ai_sections and ai_sections|length > 0 %}
+    <form method="POST" class="ai-form">
+      <input type="hidden" name="action" value="save_tasks">
+      <button class="btn" type="submit">Add Plan to Tasks</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="list-card ai-output-card">
+    <h2>AI Output</h2>
+
+    {% if ai_sections and ai_sections|length > 0 %}
+      {% for section in ai_sections %}
+        <div class="ai-section-box">
+          <h3>{{ section.title }}</h3>
+          <ul class="ai-points">
+            {% for point in section.points %}
+              <li>{{ point }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endfor %}
+    {% elif ai_output %}
+      <div class="ai-section-box">
+        <h3>AI Suggestion</h3>
+        <p style="white-space: pre-wrap;">{{ ai_output }}</p>
+      </div>
+    {% else %}
+      <div class="ai-section-box">
+        <h3>No Output Yet</h3>
+        <p>Click any AI action to generate smart suggestions.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

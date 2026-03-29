@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="page-title">Daily Tracker</h1>
+
+<div class="two-col">
+  <div class="form-card">
+    <h2>Add Task</h2>
+    <form method="POST">
+      <input type="text" name="title" placeholder="Task title" required>
+      <input type="text" name="domain" placeholder="Domain">
+      <button class="btn" type="submit">Add Task</button>
+    </form>
+  </div>
+
+  <div class="list-card">
+    <h2>Your Tasks</h2>
+    {% for task in tasks %}
+    <div class="list-item task-item">
+      <div class="task-main">
+        <h3 class="{% if task.status == 'completed' %}completed-text{% endif %}">
+          {{ task.title }}
+        </h3>
+        <p>{{ task.domain }} | {{ task.status }}</p>
+      </div>
+
+      <div class="task-actions">
+        <form method="POST" action="{{ url_for('tracker.toggle_task', task_id=task.id) }}">
+          <button class="btn {% if task.status == 'completed' %}secondary{% endif %}" type="submit">
+            {% if task.status == 'completed' %}
+              Undo
+            {% else %}
+              Complete
+            {% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <div class="list-item">
+      <p>No tasks added yet.</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

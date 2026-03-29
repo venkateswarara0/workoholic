@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="page-title">Apps & Resources</h1>
+
+{% for group in app_groups %}
+  <div class="domain-section-card">
+    <div class="domain-section-header">
+      <div>
+        <h2>{{ group.domain }}</h2>
+        <p>{{ group.goal }}</p>
+      </div>
+    </div>
+
+    <div class="apps-grid">
+      {% for app in group.apps %}
+      <a class="app-card logo-app-card" href="{{ app.url }}" target="_blank">
+        <div class="app-logo-wrap">
+          <img src="{{ app.logo }}" alt="{{ app.name }} logo" class="app-logo">
+        </div>
+        <h3>{{ app.name }}</h3>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+{% endfor %}
+{% endblock %}

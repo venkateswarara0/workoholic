@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="page-title">Goals</h1>
+
+<div class="two-col">
+  <div class="form-card">
+    <h2>Add Goal</h2>
+    <form method="POST">
+      <input type="text" name="title" placeholder="Goal title" required>
+      <input type="date" name="target_date" required>
+      <button class="btn" type="submit">Add Goal</button>
+    </form>
+  </div>
+
+  <div class="list-card">
+    <h2>Your Goals</h2>
+    {% for goal in goals %}
+    <div class="list-item">
+      <h3>{{ goal.title }}</h3>
+      <p>Target: {{ goal.target_date }} | Status: {{ goal.status }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

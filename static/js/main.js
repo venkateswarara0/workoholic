@@ -1,0 +1,1 @@
+console.log("Workoholic Level 1 loaded");

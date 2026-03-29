@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Workoholic</h1>
+    <p class="subtitle">Daily productive work tracker with goals, courses, income, health, and routine.</p>
+    <div class="hero-buttons">
+      <a class="btn" href="{{ url_for('auth.register') }}">Get Started</a>
+      <a class="btn secondary" href="{{ url_for('auth.login') }}">Login</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
