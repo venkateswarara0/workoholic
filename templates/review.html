@@ -1,28 +1,16 @@
 {% extends "base.html" %}
 {% block content %}
-<h1 class="page-title">Review</h1>
+<h1 class="page-title">Reviews</h1>
 
-<div class="two-col">
-  <div class="form-card">
-    <h2>Add Review</h2>
-    <form method="POST">
-      <input type="number" name="upload_id" placeholder="Upload ID" required>
-      <input type="text" name="review_text" placeholder="Review text" required>
-      <input type="text" name="review_status" placeholder="Status (good/improve/pending)" required>
-      <button class="btn" type="submit">Save Review</button>
-    </form>
+<div class="list-card">
+  {% for r in reviews %}
+  <div class="list-item">
+    <h3>{{ r[1] }}</h3>
+    <p>{{ r[2] }}</p>
+    <p><strong>Review:</strong> {{ r[6] or "No review yet" }}</p>
   </div>
-
-  <div class="list-card">
-    <h2>Work Reviews</h2>
-    {% for item in reviews %}
-    <div class="list-item">
-      <h3>ID {{ item.id }} - {{ item.title }}</h3>
-      <p>{{ item.domain }} | {{ item.file_name }}</p>
-      <p>Review: {{ item.review_text if item.review_text else 'No review yet' }}</p>
-      <p>Status: {{ item.review_status if item.review_status else 'Pending' }}</p>
-    </div>
-    {% endfor %}
-  </div>
+  {% else %}
+  <p>No reviews yet.</p>
+  {% endfor %}
 </div>
 {% endblock %}

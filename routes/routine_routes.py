@@ -4,6 +4,7 @@ from utils.decorators import login_required
 
 routine_bp = Blueprint("routine", __name__, url_prefix="/routine")
 
+
 @routine_bp.route("/", methods=["GET", "POST"])
 @login_required
 def routine():
@@ -13,21 +14,21 @@ def routine():
 
     if request.method == "POST":
         title = request.form["title"]
-        time_slot = request.form["time_slot"]
 
         cursor.execute("""
-            INSERT INTO daily_routines (user_id, title, time_slot)
-            VALUES (?, ?, ?)
-        """, (user_id, title, time_slot))
+            INSERT INTO tasks (user_id, title, domain, status)
+            VALUES (%s, %s, %s, %s)
+        """, (user_id, title, "Routine", "pending"))
         conn.commit()
 
     cursor.execute("""
-        SELECT id, title, time_slot, status
-        FROM daily_routines
-        WHERE user_id = ?
+        SELECT id, title, status
+        FROM tasks
+        WHERE user_id = %s AND domain = %s
         ORDER BY id DESC
-    """, (user_id,))
-    routines = cursor.fetchall()
+    """, (user_id, "Routine"))
 
+    routines = cursor.fetchall()
     conn.close()
+
     return render_template("routine.html", routines=routines)

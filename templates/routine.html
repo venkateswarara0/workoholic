@@ -7,19 +7,22 @@
     <h2>Add Routine Task</h2>
     <form method="POST">
       <input type="text" name="title" placeholder="Routine task" required>
-      <input type="text" name="time_slot" placeholder="Time slot">
-      <button class="btn" type="submit">Add Routine</button>
+      <button class="btn">Add</button>
     </form>
   </div>
 
   <div class="list-card">
     <h2>Your Routine</h2>
-    {% for routine in routines %}
+
+    {% for r in routines %}
     <div class="list-item">
-      <h3>{{ routine.title }}</h3>
-      <p>{{ routine.time_slot }} | {{ routine.status }}</p>
+      <h3>{{ r[1] }}</h3>
+      <p>{{ r[2] }}</p>
     </div>
+    {% else %}
+    <p>No routine tasks.</p>
     {% endfor %}
+
   </div>
 </div>
 {% endblock %}

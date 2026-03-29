@@ -1,20 +1,25 @@
 {% extends "base.html" %}
 {% block content %}
 <h1 class="page-title">Courses</h1>
+
 <div class="list-card">
   {% for course in courses %}
   <div class="list-item">
-    <h3>{{ course.course_name }}</h3>
-    <p>{{ course.category }} - {{ course.description }}</p>
+    <h3>{{ course[1] }}</h3>
+    <p>{{ course[2] }} - {{ course[3] }}</p>
   </div>
-  <div class="resources-section">
+  {% else %}
+  <div class="list-item">
+    <p>No courses found.</p>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="resources-section">
   <h2>Explore More Resources</h2>
   <p>Access structured skill tracker and learning resources to boost your progress.</p>
-
   <a href="https://skilltrackerpg.netlify.app/" target="_blank" class="btn resources-btn">
     🚀 Open Resources
   </a>
-</div>
-  {% endfor %}
 </div>
 {% endblock %}

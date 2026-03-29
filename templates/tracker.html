@@ -14,19 +14,20 @@
 
   <div class="list-card">
     <h2>Your Tasks</h2>
+
     {% for task in tasks %}
     <div class="list-item task-item">
       <div class="task-main">
-        <h3 class="{% if task.status == 'completed' %}completed-text{% endif %}">
-          {{ task.title }}
+        <h3 class="{% if task[3] == 'completed' %}completed-text{% endif %}">
+          {{ task[1] }}
         </h3>
-        <p>{{ task.domain }} | {{ task.status }}</p>
+        <p>{{ task[2] }} | {{ task[3] }}</p>
       </div>
 
       <div class="task-actions">
-        <form method="POST" action="{{ url_for('tracker.toggle_task', task_id=task.id) }}">
-          <button class="btn {% if task.status == 'completed' %}secondary{% endif %}" type="submit">
-            {% if task.status == 'completed' %}
+        <form method="POST" action="{{ url_for('tracker.toggle_task', task_id=task[0]) }}">
+          <button class="btn {% if task[3] == 'completed' %}secondary{% endif %}" type="submit">
+            {% if task[3] == 'completed' %}
               Undo
             {% else %}
               Complete

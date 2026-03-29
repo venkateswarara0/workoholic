@@ -18,7 +18,10 @@ def register():
         conn = get_connection()
         cursor = conn.cursor()
 
-        cursor.execute("SELECT id FROM users WHERE email = ?", (email,))
+        cursor.execute(
+            "SELECT id FROM users WHERE email = %s",
+            (email,)
+        )
         existing_user = cursor.fetchone()
 
         if existing_user:
@@ -28,10 +31,13 @@ def register():
 
         password_hash = generate_password_hash(password)
 
-        cursor.execute("""
+        cursor.execute(
+            """
             INSERT INTO users (full_name, email, password_hash)
-            VALUES (?, ?, ?)
-        """, (full_name, email, password_hash))
+            VALUES (%s, %s, %s)
+            """,
+            (full_name, email, password_hash)
+        )
         conn.commit()
         conn.close()
 
@@ -49,17 +55,21 @@ def login():
         conn = get_connection()
         cursor = conn.cursor()
 
-        cursor.execute("""
+        cursor.execute(
+            """
             SELECT id, full_name, email, password_hash
             FROM users
-            WHERE email = ?
-        """, (email,))
+            WHERE email = %s
+            """,
+            (email,)
+        )
         user = cursor.fetchone()
         conn.close()
 
-        if user and check_password_hash(user.password_hash, password):
-            session["user_id"] = user.id
-            session["full_name"] = user.full_name
+        if user and check_password_hash(user[3], password):
+            session["user_id"] = user[0]
+            session["full_name"] = user[1]
+            flash("Login successful.", "success")
             return redirect(url_for("dashboard.dashboard"))
 
         flash("Invalid email or password.", "danger")

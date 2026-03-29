@@ -18,17 +18,18 @@ def tracker():
 
         cursor.execute("""
             INSERT INTO tasks (user_id, title, domain, status)
-            VALUES (?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s)
         """, (user_id, title, domain, "pending"))
         conn.commit()
-        flash("Task added successfully.", "success")
+        flash("Task added", "success")
 
     cursor.execute("""
         SELECT id, title, domain, status
         FROM tasks
-        WHERE user_id = ?
+        WHERE user_id = %s
         ORDER BY id DESC
     """, (user_id,))
+
     tasks = cursor.fetchall()
     conn.close()
 
@@ -43,26 +44,27 @@ def toggle_task(task_id):
     user_id = session["user_id"]
 
     cursor.execute("""
-        SELECT status
-        FROM tasks
-        WHERE id = ? AND user_id = ?
+        SELECT status FROM tasks
+        WHERE id = %s AND user_id = %s
     """, (task_id, user_id))
+
     row = cursor.fetchone()
 
     if not row:
         conn.close()
-        flash("Task not found.", "danger")
+        flash("Task not found", "danger")
         return redirect(url_for("tracker.tracker"))
 
-    new_status = "completed" if row.status != "completed" else "pending"
+    new_status = "completed" if row[0] != "completed" else "pending"
 
     cursor.execute("""
         UPDATE tasks
-        SET status = ?
-        WHERE id = ? AND user_id = ?
+        SET status = %s
+        WHERE id = %s AND user_id = %s
     """, (new_status, task_id, user_id))
+
     conn.commit()
     conn.close()
 
-    flash(f"Task marked as {new_status}.", "success")
+    flash("Task updated", "success")
     return redirect(url_for("tracker.tracker"))

@@ -4,6 +4,7 @@ from utils.decorators import login_required
 
 income_bp = Blueprint("income", __name__, url_prefix="/income")
 
+
 @income_bp.route("/", methods=["GET", "POST"])
 @login_required
 def income():
@@ -14,21 +15,21 @@ def income():
     if request.method == "POST":
         amount = request.form["amount"]
         source = request.form["source"]
-        notes = request.form["notes"]
 
         cursor.execute("""
-            INSERT INTO income_entries (user_id, amount, source, notes)
-            VALUES (?, ?, ?, ?)
-        """, (user_id, amount, source, notes))
+            INSERT INTO income_entries (user_id, amount, source)
+            VALUES (%s, %s, %s)
+        """, (user_id, amount, source))
         conn.commit()
 
     cursor.execute("""
-        SELECT id, amount, source, entry_date, notes
+        SELECT amount, source, created_at
         FROM income_entries
-        WHERE user_id = ?
+        WHERE user_id = %s
         ORDER BY id DESC
     """, (user_id,))
-    incomes = cursor.fetchall()
 
+    incomes = cursor.fetchall()
     conn.close()
+
     return render_template("income.html", incomes=incomes)

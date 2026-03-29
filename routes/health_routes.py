@@ -4,6 +4,7 @@ from utils.decorators import login_required
 
 health_bp = Blueprint("health", __name__, url_prefix="/health")
 
+
 @health_bp.route("/", methods=["GET", "POST"])
 @login_required
 def health():
@@ -13,21 +14,21 @@ def health():
 
     if request.method == "POST":
         weight = request.form["weight"]
-        notes = request.form["notes"]
 
         cursor.execute("""
-            INSERT INTO weight_logs (user_id, weight, notes)
-            VALUES (?, ?, ?)
-        """, (user_id, weight, notes))
+            INSERT INTO weight_logs (user_id, weight)
+            VALUES (%s, %s)
+        """, (user_id, weight))
         conn.commit()
 
     cursor.execute("""
-        SELECT id, weight, log_date, notes
+        SELECT weight, created_at
         FROM weight_logs
-        WHERE user_id = ?
+        WHERE user_id = %s
         ORDER BY id DESC
     """, (user_id,))
-    weights = cursor.fetchall()
 
+    logs = cursor.fetchall()
     conn.close()
-    return render_template("health.html", weights=weights, target_weight=60)
+
+    return render_template("health.html", logs=logs)

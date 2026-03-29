@@ -1,32 +1,28 @@
 {% extends "base.html" %}
 {% block content %}
-<h1 class="page-title">Health</h1>
-
-<div class="card-grid">
-  <div class="card">
-    <h3>Current Goal</h3>
-    <p>Reach {{ target_weight }} kg</p>
-  </div>
-</div>
+<h1 class="page-title">Health Tracker</h1>
 
 <div class="two-col">
   <div class="form-card">
-    <h2>Add Weight Log</h2>
+    <h2>Update Weight</h2>
     <form method="POST">
-      <input type="number" step="0.01" name="weight" placeholder="Current weight in kg" required>
-      <input type="text" name="notes" placeholder="Notes">
-      <button class="btn" type="submit">Save Weight</button>
+      <input type="number" step="0.1" name="weight" placeholder="Weight (kg)" required>
+      <button class="btn">Save</button>
     </form>
   </div>
 
   <div class="list-card">
     <h2>Weight Logs</h2>
-    {% for row in weights %}
+
+    {% for log in logs %}
     <div class="list-item">
-      <h3>{{ row.weight }} kg</h3>
-      <p>{{ row.log_date }} | {{ row.notes }}</p>
+      <h3>{{ log[0] }} kg</h3>
+      <p>{{ log[1] }}</p>
     </div>
+    {% else %}
+    <p>No logs yet.</p>
     {% endfor %}
+
   </div>
 </div>
 {% endblock %}

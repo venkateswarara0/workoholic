@@ -9,7 +9,13 @@ courses_bp = Blueprint("courses", __name__, url_prefix="/courses")
 def courses():
     conn = get_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT id, course_name, category, description FROM courses ORDER BY id")
+
+    cursor.execute("""
+        SELECT id, course_name, category, description
+        FROM courses
+        ORDER BY id ASC
+    """)
     courses_data = cursor.fetchall()
+
     conn.close()
     return render_template("courses.html", courses=courses_data)

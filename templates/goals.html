@@ -7,19 +7,22 @@
     <h2>Add Goal</h2>
     <form method="POST">
       <input type="text" name="title" placeholder="Goal title" required>
-      <input type="date" name="target_date" required>
-      <button class="btn" type="submit">Add Goal</button>
+      <button class="btn">Add Goal</button>
     </form>
   </div>
 
   <div class="list-card">
     <h2>Your Goals</h2>
+
     {% for goal in goals %}
     <div class="list-item">
-      <h3>{{ goal.title }}</h3>
-      <p>Target: {{ goal.target_date }} | Status: {{ goal.status }}</p>
+      <h3>{{ goal[1] }}</h3>
+      <p>Status: {{ goal[2] }}</p>
     </div>
+    {% else %}
+    <p>No goals yet.</p>
     {% endfor %}
+
   </div>
 </div>
 {% endblock %}

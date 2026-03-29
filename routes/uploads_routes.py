@@ -1,15 +1,17 @@
-import os
-from flask import Blueprint, render_template, request, session, current_app, redirect, url_for, flash
-from werkzeug.utils import secure_filename
+from flask import Blueprint, render_template, request, session, redirect, url_for, flash
 from database.db import get_connection
 from utils.decorators import login_required
+import os
+from werkzeug.utils import secure_filename
 
 uploads_bp = Blueprint("uploads", __name__, url_prefix="/uploads")
 
-ALLOWED_EXTENSIONS = {"pdf", "doc", "docx", "txt", "jpg", "jpeg", "png", "zip", "mp4"}
+UPLOAD_FOLDER = "static/uploads"
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "pdf", "mp4", "mp3", "txt"}
 
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+
 
 @uploads_bp.route("/", methods=["GET", "POST"])
 @login_required
@@ -22,36 +24,34 @@ def uploads():
         title = request.form["title"]
         domain = request.form["domain"]
         description = request.form["description"]
+
         file = request.files.get("file")
+        filename = None
 
-        if not file or file.filename == "":
-            flash("Please choose a file.", "danger")
-            return redirect(url_for("uploads.uploads"))
+        if file and allowed_file(file.filename):
+            filename = secure_filename(file.filename)
 
-        if not allowed_file(file.filename):
-            flash("Invalid file type.", "danger")
-            return redirect(url_for("uploads.uploads"))
-
-        filename = secure_filename(file.filename)
-        upload_folder = current_app.config["UPLOAD_FOLDER"]
-
-        os.makedirs(upload_folder, exist_ok=True)
-        file.save(os.path.join(upload_folder, filename))
+            os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+            file_path = os.path.join(UPLOAD_FOLDER, filename)
+            file.save(file_path)
 
         cursor.execute("""
             INSERT INTO uploads (user_id, title, domain, description, file_name)
-            VALUES (?, ?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s, %s)
         """, (user_id, title, domain, description, filename))
+
         conn.commit()
-        flash("Work uploaded successfully.", "success")
+        flash("Upload successful", "success")
+        return redirect(url_for("uploads.uploads"))
 
     cursor.execute("""
-        SELECT id, title, domain, description, file_name, uploaded_at
+        SELECT id, title, domain, description, file_name
         FROM uploads
-        WHERE user_id = ?
+        WHERE user_id = %s
         ORDER BY id DESC
     """, (user_id,))
-    uploads_list = cursor.fetchall()
 
+    uploads = cursor.fetchall()
     conn.close()
-    return render_template("uploads.html", uploads=uploads_list)
+
+    return render_template("uploads.html", uploads=uploads)

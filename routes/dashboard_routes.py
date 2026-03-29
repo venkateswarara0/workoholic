@@ -12,24 +12,34 @@ def dashboard():
 
     user_id = session["user_id"]
 
-    cursor.execute("SELECT COUNT(*) FROM tasks WHERE user_id = ?", (user_id,))
+    cursor.execute("SELECT COUNT(*) FROM tasks WHERE user_id = %s", (user_id,))
     total_tasks = cursor.fetchone()[0]
 
-    cursor.execute("SELECT COUNT(*) FROM tasks WHERE user_id = ? AND status = 'completed'", (user_id,))
+    cursor.execute(
+        "SELECT COUNT(*) FROM tasks WHERE user_id = %s AND status = %s",
+        (user_id, "completed")
+    )
     completed_tasks = cursor.fetchone()[0]
 
-    cursor.execute("SELECT COUNT(*) FROM goals WHERE user_id = ?", (user_id,))
+    cursor.execute("SELECT COUNT(*) FROM goals WHERE user_id = %s", (user_id,))
     total_goals = cursor.fetchone()[0]
 
-    cursor.execute("SELECT ISNULL(SUM(amount), 0) FROM income_entries WHERE user_id = ?", (user_id,))
+    cursor.execute(
+        "SELECT COALESCE(SUM(amount), 0) FROM income_entries WHERE user_id = %s",
+        (user_id,)
+    )
     total_income = cursor.fetchone()[0]
 
-    cursor.execute("""
-        SELECT TOP 1 weight
+    cursor.execute(
+        """
+        SELECT weight
         FROM weight_logs
-        WHERE user_id = ?
-        ORDER BY log_date DESC, id DESC
-    """, (user_id,))
+        WHERE user_id = %s
+        ORDER BY created_at DESC, id DESC
+        LIMIT 1
+        """,
+        (user_id,)
+    )
     row = cursor.fetchone()
     current_weight = row[0] if row else 45
 

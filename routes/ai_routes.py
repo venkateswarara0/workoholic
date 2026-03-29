@@ -15,8 +15,8 @@ def format_ai_output(text):
     current_title = "AI Suggestion"
     current_points = []
 
-    for line in text.splitlines():
-        line = line.strip()
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
 
         if not line:
             continue
@@ -45,25 +45,25 @@ def extract_tasks_from_sections(ai_sections):
     tasks = []
 
     for section in ai_sections:
-        title = section["title"]
+        section_title = section["title"]
+
         for point in section["points"]:
             clean_point = point.strip()
 
             if not clean_point:
                 continue
 
-            # remove markdown bullets/numbers if present
-            for prefix in ["- ", "* "]:
-                if clean_point.startswith(prefix):
-                    clean_point = clean_point[len(prefix):]
+            if clean_point.startswith("- "):
+                clean_point = clean_point[2:]
+            elif clean_point.startswith("* "):
+                clean_point = clean_point[2:]
 
-            # remove simple numbered prefixes like "1. "
             if len(clean_point) > 3 and clean_point[0].isdigit() and clean_point[1:3] == ". ":
                 clean_point = clean_point[3:]
 
             tasks.append({
                 "title": clean_point,
-                "domain": f"AI Plan - {title}"
+                "domain": f"AI Plan - {section_title}"
             })
 
     return tasks
@@ -80,44 +80,67 @@ def ai_dashboard():
 
         if action == "generate_plan":
             prompt = """
-            Suggest a powerful daily plan for a student/freelancer who wants to:
-            improve skills, track productivity, gain weight from 45 kg to 60 kg,
-            and increase daily income.
+Suggest a powerful daily plan for a student/freelancer who wants to:
+- improve skills
+- track productivity
+- gain weight from 45 kg to 60 kg
+- increase daily income
 
-            Format the response using clear headings like:
-            ### Morning Routine
-            ### Productivity and Work
-            ### Health and Weight Gain
-            ### Income Growth
-            ### Evening Review
-            ### Extra Suggestions
+Format the response like this:
+### Morning Routine
+- task 1
+- task 2
 
-            Under each heading, give short actionable task lines.
-            """
+### Productivity and Work
+- task 1
+- task 2
+
+### Health and Weight Gain
+- task 1
+- task 2
+
+### Income Growth
+- task 1
+- task 2
+
+### Evening Review
+- task 1
+- task 2
+
+### Extra Suggestions
+- task 1
+- task 2
+
+Keep every task short, practical, and actionable.
+"""
             ai_output = ask_groq(prompt)
             ai_sections = format_ai_output(ai_output)
-
             session["last_ai_output"] = ai_output
 
         elif action == "motivation":
             prompt = """
-            Give a short powerful motivation message for someone working on skills,
-            productivity, income growth, and health improvement.
-            """
+Give a short powerful motivation message for someone working on:
+- skills
+- productivity
+- income growth
+- health improvement
+
+Keep it practical and motivating.
+"""
             ai_output = ask_groq(prompt)
             ai_sections = format_ai_output(ai_output)
             session["last_ai_output"] = ai_output
 
         elif action == "goal_suggestions":
             prompt = """
-            Suggest practical goals for a person who wants to:
-            - improve productivity
-            - increase daily income
-            - gain weight from 45kg to 60kg
-            - improve skills in freelancing and coding
+Suggest practical goals for someone who wants to:
+- improve productivity
+- increase daily income
+- gain weight from 45kg to 60kg
+- improve freelancing and coding skills
 
-            Format with headings and bullet-style suggestions.
-            """
+Use headings and short bullet-style suggestions.
+"""
             ai_output = ask_groq(prompt)
             ai_sections = format_ai_output(ai_output)
             session["last_ai_output"] = ai_output
@@ -143,7 +166,7 @@ def ai_dashboard():
             for task in tasks:
                 cursor.execute("""
                     INSERT INTO tasks (user_id, title, domain, status)
-                    VALUES (?, ?, ?, ?)
+                    VALUES (%s, %s, %s, %s)
                 """, (user_id, task["title"], task["domain"], "pending"))
 
             conn.commit()
@@ -168,21 +191,28 @@ def ai_review(upload_id):
     cursor.execute("""
         SELECT title, domain, description
         FROM uploads
-        WHERE id = ?
+        WHERE id = %s
     """, (upload_id,))
     row = cursor.fetchone()
 
     if not row:
         conn.close()
-        return "Upload not found"
+        flash("Upload not found.", "danger")
+        return redirect(url_for("uploads.uploads"))
 
-    ai_text = generate_ai_review(row.title, row.domain, row.description or "")
+    title = row[0]
+    domain = row[1]
+    description = row[2] if row[2] else ""
+
+    ai_text = generate_ai_review(title, domain, description)
 
     cursor.execute("""
         INSERT INTO reviews (upload_id, review_text, review_status)
-        VALUES (?, ?, ?)
-    """, (upload_id, ai_text, 'ai-reviewed'))
+        VALUES (%s, %s, %s)
+    """, (upload_id, ai_text, "ai-reviewed"))
+
     conn.commit()
     conn.close()
 
-    return f"AI review added for upload {upload_id}"
+    flash("AI review added successfully.", "success")
+    return redirect(url_for("review.review"))

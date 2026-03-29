@@ -2,6 +2,10 @@ import psycopg2
 import os
 
 def get_connection():
-    DATABASE_URL = os.getenv("DATABASE_URL")
-
-    return psycopg2.connect(DATABASE_URL)
+    conn = psycopg2.connect(os.getenv("DATABASE_URL"))
+    
+    cur = conn.cursor()
+    cur.execute("SELECT current_database();")
+    print("Connected DB:", cur.fetchone())
+    
+    return conn
